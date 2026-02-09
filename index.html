@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">MeerkatMind</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-brands/css/uicons-brands.css'>
+    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-rounded/css/uicons-solid-rounded.css'>
+    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css'>
+    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-straight/css/uicons-regular-straight.css'>
+    <style>
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+        }
+        
+        /* Скрываем все секции контента по умолчанию */
+        .content-section {
+            display: none;
+        }
+        
+        /* Показываем активную секцию */
+        .content-section.active {
+            display: block;
+        }
+        
+        /* Активная ссылка в навигации */
+        .nav-links li a.active {
+            color: #667eea;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo" onclick="location.href='#'" id="homeLink">MeerkatMind</div>
+                <ul class="nav-links">
+                    <li><a href="#" onclick="showSection('home')" id="navHome">Главная</a></li>
+                    <li><a href="#" onclick="showSection('targets')" id="navTargets">Цели</a></li>
+                    <li><a href="#" onclick="showSection('notes')" id="navNotes">Заметки</a></li>
+                    <li><a href="#" onclick="showSection('files')" id="navFiles">Файлы</a></li>
+                </ul>
+                <div class="buttons-container">
+                    <span class="user-greeting">Привет, Пользователь!</span>
+                    <a href="#" class="cta-button" onclick="logout()">Выйти</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Секция сообщений -->
+    <div class="global-messages-container" id="messagesContainer" style="display: none;">
+        <div class="container">
+            <div class="message" id="messageBox">
+                Сообщение
+                <button class="message-close" onclick="document.getElementById('messagesContainer').style.display='none'">×</button>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <!-- СЕКЦИЯ ГЛАВНАЯ -->
+        <section id="homeSection" class="content-section active">
+            <div class="dashboard-container">
+                <div class="dashboard-layout">
+                    <div class="main-content">
+                        <div class="calendar-header">
+                            <h1>Мой календарь</h1>
+                            <div class="calendar-controls">
+                                <button class="btn-icon" onclick="changeMonth(-1)">
+                                    <i class="fi fi-rr-arrow-small-left"></i>
+                                </button>
+                                <span id="currentMonth" style="font-size: 15px;">Декабрь 2025</span>
+                                <button class="btn-icon" onclick="changeMonth(1)">
+                                    <i class="fi fi-rr-arrow-small-right"></i>
+                                </button>
+                                <button class="cta-button small" onclick="openEventModal()">+ Событие</button>
+                            </div>
+                        </div>
+
+                        <div class="calendar">
+                            <div class="calendar-weekdays">
+                                <div class="weekday">Пн</div>
+                                <div class="weekday">Вт</div>
+                                <div class="weekday">Ср</div>
+                                <div class="weekday">Чт</div>
+                                <div class="weekday">Пт</div>
+                                <div class="weekday">Сб</div>
+                                <div class="weekday">Вс</div>
+                            </div>
+                            <div class="calendar-days" id="calendarDays"></div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar">
+                        <div class="sidebar-section">
+                            <div class="section-header">
+                                <h3><i class="fi fi-rr-folder" style="margin-right: 10px;"></i>Последние файлы</h3>
+                                <button class="btn-icon" onclick="showSection('files')">
+                                    <i class="fi fi-rr-add-document"></i>
+                                </button>
+                            </div>
+                            <div class="files-list">
+                                <div class="file-item">
+                                    <div class="file-icon">📄</div>
+                                    <div class="file-info">
+                                        <span class="file-name" title="Документ.pdf">Документ.pdf</span>
+                                        <span class="file-date">15.12.2025 14:30</span>
+                                    </div>
+                                    <div class="file-actions-small">
+                                        <a href="#" class="btn-icon" title="Скачать">
+                                            <i class="fi fi-rr-download"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sidebar-section">
+                            <div class="section-header">
+                                <h3><i class="fi fi-rr-bolt" style="margin-right: 10px;"></i>Мой сурикатик</h3>
+                            </div>
+                            <div class="surikat-streak-container">
+                                <div class="surikat-card" id="surikatCard">
+                                    <div class="surikat-animation" id="surikatAnimation">
+                                        <img src="meerkat.jpg" alt="Сурикат">
+                                    </div>
+                                    <div class="streak-info">
+                                        <div class="current-streak">
+                                            <span class="streak-count" id="currentStreak">0</span>
+                                            <span class="streak-label">дней подряд</span>
+                                        </div>
+                                        <div class="streak-stats">
+                                            <div class="stat">
+                                                <span class="stat-label">Рекорд:</span>
+                                                <span class="stat-value" id="longestStreak">0</span>
+                                            </div>
+                                            <div class="stat">
+                                                <span class="stat-label">Активности:</span>
+                                                <span class="stat-value" id="totalActivities">0</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="streak-tips">
+                                    <small>Поддержи серию: загружай файлы, создавай цели и заметки каждый день!</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="taskbar-container">
+                    <div class="taskbar">
+                        <div class="section-header">
+                            <h3><i class="fi fi-rr-list-check" style="margin-right: 10px;"></i>Мои задачи</h3>
+                            <button class="btn-icon" onclick="openTaskModal()">+</button>
+                        </div>
+                    
+                        <div class="tasks-list" id="tasksList">
+                            <div class="task-item">
+                                <div class="task-content">
+                                    <span class="task-text">Задач пока нет</span>
+                                    <span class="task-date">Добавьте первую задачу</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Модальные окна для главной -->
+            <div id="eventModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeEventModal()">&times;</span>
+                    <h2 class="form-title" id="eventModalTitle">Новое событие</h2>
+                    <form method="post" action="#" id="eventForm">
+                        <div class="form-group">
+                            <label for="eventTitle">Название события *</label>
+                            <input type="text" id="eventTitle" name="title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="eventDate">Дата *</label>
+                            <input type="date" id="eventDate" name="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="eventTime">Время (необязательно)</label>
+                            <input type="time" id="eventTime" name="time">
+                        </div>
+                        <div class="form-group">
+                            <label for="eventDescription">Описание</label>
+                            <textarea id="eventDescription" name="description" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="eventColor">Цвет</label>
+                            <div class="color-picker">
+                                <input type="radio" name="color" value="#667eea" id="color1" checked>
+                                <label for="color1" style="background: #667eea;"></label>
+                                <input type="radio" name="color" value="#ff6b6b" id="color2">
+                                <label for="color2" style="background: #ff6b6b;"></label>
+                                <input type="radio" name="color" value="#51cf66" id="color3">
+                                <label for="color3" style="background: #51cf66;"></label>
+                                <input type="radio" name="color" value="#ffd43b" id="color4">
+                                <label for="color4" style="background: #ffd43b;"></label>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn-secondary" onclick="closeEventModal()">Отмена</button>
+                            <button type="submit" class="submit-btn">Сохранить событие</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="dayEventsModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeDayEventsModal()">&times;</span>
+                    <h2 class="form-title" id="dayEventsTitle" style="font-size: 20px;">События на </h2>
+                    <div id="dayEventsList" class="events-list"></div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="closeDayEventsModal()">Закрыть</button>
+                        <button type="button" class="cta-button" onclick="openEventModalForDate()">Добавить событие</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="taskModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeTaskModal()">&times;</span>
+                    <h2 class="form-title">Новая задача</h2>
+                    <form method="post" action="#">
+                        <div class="form-group">
+                            <label for="taskTitle">Задача</label>
+                            <input type="text" id="taskTitle" name="title" required placeholder="Что нужно сделать?">
+                        </div>
+                        <div class="form-group">
+                            <label>Приоритет</label>
+                            <div class="priority-options-create">
+                                <label class="priority-option-create">
+                                    <input type="radio" name="priority" value="low" checked>
+                                    <span class="priority-radio">
+                                        <span class="priority-icon">🟢</span>
+                                        Низкий
+                                    </span>
+                                </label>
+                                <label class="priority-option-create">
+                                    <input type="radio" name="priority" value="medium">
+                                    <span class="priority-radio">
+                                        <span class="priority-icon">🟡</span>
+                                        Средний
+                                    </span>
+                                </label>
+                                <label class="priority-option-create">
+                                    <input type="radio" name="priority" value="high">
+                                    <span class="priority-radio">
+                                        <span class="priority-icon">🔴</span>
+                                        Высокий
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn-secondary" onclick="closeTaskModal()">Отмена</button>
+                            <button type="submit" class="submit-btn">Добавить</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- СЕКЦИЯ ЦЕЛИ -->
+        <section id="targetsSection" class="content-section">
+            <section class="page-header">
+                <div class="container">
+                    <h1>Мои цели</h1>
+                    <p>Ставьте цели и отслеживайте прогресс</p>
+                </div>
+            </section>
+
+            <section class="targets-section">
+                <div class="container">
+                    <div class="section-actions">
+                        <button class="cta-button" onclick="openGoalModal()">
+                            Добавить цель
+                        </button>
+                        <div class="goals-stats">
+                            <span class="stat-item">
+                                <strong id="totalGoalsCount">0</strong> всего
+                            </span>
+                            <span class="stat-item">
+                                <strong id="activeGoalsCount">0</strong> активно
+                            </span>
+                            <span class="stat-item">
+                                <strong id="completedGoalsCount">0</strong> завершено
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="targets-grid" id="goalsGrid">
+                        <div class="no-goals">
+                            <div class="placeholder-content">
+                                <div class="placeholder-icon">
+                                    <i class="fi fi-rr-target"></i>
+                                </div>
+                                <h4>Целей пока нет</h4>
+                                <p>Создайте свою первую цель чтобы начать отслеживать прогресс</p>
+                                <button class="cta-button" onclick="openGoalModal()">Создать цель</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Модальные окна для целей -->
+            <div id="goalModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeGoalModal()">&times;</span>
+                    <h2 class="form-title">Новая цель</h2>
+                    <form method="post" action="#" id="goalForm" onsubmit="return validateGoalForm(this)">
+                        <div class="form-group">
+                            <label for="goalTitle">Название цели * (максимум 15 символов)</label>
+                            <input type="text" id="goalTitle" name="title" required 
+                                   maxlength="15" placeholder="Например: Изучить Django"
+                                   oninput="updateGoalTitleCounter(this)">
+                            <div class="char-counter">
+                                <span id="goalTitleCounter">0</span>/15 символов
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="goalDescription">Описание</label>
+                            <textarea id="goalDescription" name="description" rows="3" placeholder="Опишите вашу цель..."></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="goalDate">Срок выполнения *</label>
+                                <input type="date" id="goalDate" name="target_date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="goalPriority">Приоритет</label>
+                                <select id="goalPriority" name="priority">
+                                    <option value="low">🟢 Низкий</option>
+                                    <option value="medium" selected>🟡 Средний</option>
+                                    <option value="high">🔴 Высокий</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn-secondary" onclick="closeGoalModal()">Отмена</button>
+                            <button type="submit" class="submit-btn">Создать цель</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="editGoalModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeEditGoalModal()">&times;</span>
+                    <h2 class="form-title">Редактировать цель</h2>
+                    <form method="post" action="#" id="editGoalForm" onsubmit="return validateGoalForm(this)">
+                        <div class="form-group">
+                            <label for="editGoalTitle">Название цели * (максимум 15 символов)</label>
+                            <input type="text" id="editGoalTitle" name="title" required maxlength="15"
+                                   oninput="updateGoalTitleCounter(this)">
+                            <div class="char-counter">
+                                <span id="editGoalTitleCounter">0</span>/15 символов
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="editGoalDescription">Описание</label>
+                            <textarea id="editGoalDescription" name="description" rows="3"></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="editGoalDate">Срок выполнения *</label>
+                                <input type="date" id="editGoalDate" name="target_date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editGoalPriority">Приоритет</label>
+                                <select id="editGoalPriority" name="priority">
+                                    <option value="low">🟢 Низкий</option>
+                                    <option value="medium">🟡 Средний</option>
+                                    <option value="high">🔴 Высокий</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="editGoalStatus">Статус</label>
+                                <select id="editGoalStatus" name="status">
+                                    <option value="not_started">Не начато</option>
+                                    <option value="in_progress">В процессе</option>
+                                    <option value="completed">Завершено</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="editGoalProgress">Прогресс (%)</label>
+                                <input type="number" id="editGoalProgress" name="progress" min="0" max="100" value="0">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn-secondary" onclick="closeEditGoalModal()">Отмена</button>
+                            <button type="submit" class="submit-btn">Сохранить изменения</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- СЕКЦИЯ ЗАМЕТКИ -->
+        <section id="notesSection" class="content-section">
+            <section class="page-header">
+                <div class="container">
+                    <h1>Мои заметки</h1>
+                    <p>Создавайте и организуйте ваши мысли и идеи</p>
+                </div>
+            </section>
+
+            <section class="notes-section">
+                <div class="container">
+                    <div class="section-actions">
+                        <button class="cta-button" onclick="openNoteModal()">
+                            Новая заметка
+                        </button>
+                        <div class="search-box">
+                            <form method="get" action="#" id="searchForm">
+                                <input type="text" name="search" value="" 
+                                       placeholder="Поиск заметок..." 
+                                       onkeyup="this.form.submit()">
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="notes-controls">
+                        <div class="filter-buttons">
+                            <a href="?category=all" class="filter-btn active">Все</a>
+                            <a href="?category=important" class="filter-btn">Важные</a>
+                            <a href="?category=work" class="filter-btn">Работа</a>
+                            <a href="?category=personal" class="filter-btn">Личное</a>
+                            <a href="?category=ideas" class="filter-btn">Идеи</a>
+                            <a href="?category=study" class="filter-btn">Учеба</a>
+                        </div>
+                    </div>
+
+                    <div class="notes-grid">
+                        <div class="note-card add-note" onclick="openNoteModal()">
+                            <div class="add-note-content">
+                                <span class="add-icon">+</span>
+                                <h3>Добавить заметку</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Модальные окна для заметок -->
+            <div id="noteModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeNoteModal()">&times;</span>
+                    <h2>Новая заметка</h2>
+                    <form method="post" action="#" onsubmit="return validateNoteForm(this)">
+                        <div class="form-group">
+                            <label>Заголовок (максимум 15 символов)</label>
+                            <input type="text" name="title" maxlength="15" required 
+                                   oninput="updateTitleCounter(this)">
+                            <div class="char-counter">
+                                <span id="titleCounter">0</span>/15 символов
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Содержание</label>
+                            <textarea name="content" rows="5" required></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 2;">
+                                <label>Категория</label>
+                                <select name="category">
+                                    <option value="personal">Личное</option>
+                                    <option value="work">Работа</option>
+                                    <option value="ideas">Идеи</option>
+                                    <option value="study">Учеба</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex: 1; display: flex; align-items: flex-end;">
+                                <label class="checkbox-label" style="margin-bottom: 0;">
+                                    <input type="checkbox" name="is_important">
+                                    <span class="checkmark"></span>
+                                    Важная заметка
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="submit-btn">Создать</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="editModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeEditModal()">&times;</span>
+                    <h2>Редактировать заметку</h2>
+                    <form method="post" action="#" id="editForm" onsubmit="return validateNoteForm(this)">
+                        <div class="form-group">
+                            <label>Заголовок (максимум 15 символов)</label>
+                            <input type="text" name="title" id="editTitle" maxlength="15" required
+                                   oninput="updateTitleCounter(this)">
+                            <div class="char-counter">
+                                <span id="editTitleCounter">0</span>/15 символов
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Содержание</label>
+                            <textarea name="content" id="editContent" rows="5" required></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 2;">
+                                <label>Категория</label>
+                                <select name="category" id="editCategory">
+                                    <option value="personal">Личное</option>
+                                    <option value="work">Работа</option>
+                                    <option value="ideas">Идеи</option>
+                                    <option value="study">Учеба</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex: 1; display: flex; align-items: flex-end;">
+                                <label class="checkbox-label" style="margin-bottom: 0;">
+                                    <input type="checkbox" name="is_important" id="editImportant">
+                                    <span class="checkmark"></span>
+                                    Важная заметка
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="submit-btn">Сохранить</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- СЕКЦИЯ ФАЙЛЫ -->
+        <section id="filesSection" class="content-section">
+            <section class="page-header">
+                <div class="container">
+                    <h1>Мои файлы</h1>
+                    <p>Управляйте вашими документами и файлами</p>
+                </div>
+            </section>
+
+            <section class="files-section">
+                <div class="container">
+                    <div class="section-actions">
+                        <button class="cta-button" onclick="openUploadModal()">
+                            Загрузить файл
+                        </button>
+                    </div>
+
+                    <div class="files-grid">
+                        <div class="file-card">
+                            <div class="file-icon">
+                                📄
+                            </div>
+                            <h3>Документ.pdf</h3>
+                            <p>Размер: 1.2 MB</p>
+                            <p>Загружен: 15.12.2025 14:30</p>
+                            <div class="file-actions">
+                                <form style="margin-top: 11px">
+                                    <a href="#" class="btn-icon">
+                                        <i class="fi fi-rr-download" style="color: black;"></i>
+                                    </a>
+                                </form>
+                                <form method="post" action="#" style="display: inline;">
+                                    <button type="submit" class="btn-icon" onclick="return confirm('Удалить файл?')" style="margin-top: 10px">
+                                        <i class="fi fi-rs-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <div class="no-files">
+                            <p>Файлов пока нет. Загрузите первый файл!</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Модальное окно для загрузки файлов -->
+            <div id="uploadModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeUploadModal()">&times;</span>
+                    <h2 class="form-title">Загрузить файл</h2>
+                    <form method="post" action="#" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label for="file">Выберите файл</label>
+                            <input type="file" id="file" name="file" required accept="*/*">
+                        </div>
+                        <div class="form-group">
+                            <label for="fileDescription">Описание (необязательно)</label>
+                            <textarea id="fileDescription" name="description" placeholder="Описание файла..."></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn">Загрузить</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 MeerkatMind. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Глобальные переменные
+        let currentDate = new Date();
+        let selectedDate = null;
+        let eventsData = {};
+        let currentMonthEventsLoaded = false;
+        let currentEditGoalId = null;
+        let currentSection = 'home';
+
+        // Функции для навигации
+        function showSection(section) {
+            // Скрываем все секции
+            document.querySelectorAll('.content-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            
+            // Убираем активный класс со всех ссылок
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Показываем выбранную секцию
+            document.getElementById(section + 'Section').classList.add('active');
+            
+            // Активируем соответствующую ссылку
+            document.getElementById('nav' + section.charAt(0).toUpperCase() + section.slice(1)).classList.add('active');
+            
+            // Обновляем заголовок страницы
+            const titles = {
+                'home': 'MeerkatMind - Главная',
+                'targets': 'MeerkatMind - Ваши цели',
+                'notes': 'MeerkatMind - Заметки',
+                'files': 'MeerkatMind - Файлы'
+            };
+            document.getElementById('pageTitle').textContent = titles[section];
+            
+            currentSection = section;
+            
+            // Если показываем календарь, генерируем его
+            if (section === 'home') {
+                setTimeout(generateCalendar, 10);
+            }
+        }
+
+        function logout() {
+            alert('Выход из системы');
+        }
+
+        // Функции для календаря (главная страница)
+        function generateCalendar() {
+            const calendarDays = document.getElementById('calendarDays');
+            const currentMonth = document.getElementById('currentMonth');
+            
+            const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 
+                           'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+            currentMonth.textContent = `${months[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+            
+            calendarDays.innerHTML = '';
+            
+            const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+            const lastDay = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            
+            const startDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+            for (let i = 0; i < startDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'calendar-day empty';
+                calendarDays.appendChild(emptyDay);
+            }
+            
+            const monthKey = `${currentDate.getFullYear()}-${currentDate.getMonth() + 1}`;
+            if (!currentMonthEventsLoaded) {
+                loadEventsForMonth(currentDate.getFullYear(), currentDate.getMonth() + 1);
+                currentMonthEventsLoaded = true;
+            } else {
+                renderCalendarDays(daysInMonth);
+            }
+        }
+
+        function renderCalendarDays(daysInMonth) {
+            const calendarDays = document.getElementById('calendarDays');
+            
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                dayElement.textContent = day;
+                
+                const dateStr = formatDate(currentDate.getFullYear(), currentDate.getMonth() + 1, day);
+                
+                if (eventsData[dateStr] && eventsData[dateStr].length > 0) {
+                    dayElement.classList.add('has-events');
+                    const eventDot = document.createElement('div');
+                    eventDot.className = 'event-dot';
+                    eventDot.style.backgroundColor = eventsData[dateStr][0].color;
+                    dayElement.appendChild(eventDot);
+                    
+                    dayElement.title = eventsData[dateStr].map(event => event.title).join(', ');
+                }
+                
+                const today = new Date();
+                if (day === today.getDate() && 
+                    currentDate.getMonth() === today.getMonth() && 
+                    currentDate.getFullYear() === today.getFullYear()) {
+                    dayElement.classList.add('today');
+                }
+                
+                dayElement.addEventListener('click', () => openDayEventsModal(day));
+                calendarDays.appendChild(dayElement);
+            }
+        }
+
+        function formatDate(year, month, day) {
+            return `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+        }
+
+        function loadEventsForMonth(year, month) {
+            const calendarDays = document.getElementById('calendarDays');
+            calendarDays.innerHTML = '<div class="loading">Загрузка событий...</div>';
+            
+            // Имитация загрузки событий
+            setTimeout(() => {
+                eventsData = {
+                    '2025-12-15': [
+                        {
+                            id: 1,
+                            title: 'Встреча с командой',
+                            date: '2025-12-15',
+                            time: '14:00',
+                            description: 'Обсуждение проекта',
+                            color: '#667eea'
+                        }
+                    ],
+                    '2025-12-20': [
+                        {
+                            id: 2,
+                            title: 'День рождения',
+                            date: '2025-12-20',
+                            time: null,
+                            description: 'Отметить праздник',
+                            color: '#ff6b6b'
+                        }
+                    ]
+                };
+                currentMonthEventsLoaded = true;
+                generateCalendar();
+            }, 500);
+        }
+
+        function changeMonth(direction) {
+            currentDate.setMonth(currentDate.getMonth() + direction);
+            currentMonthEventsLoaded = false;
+            generateCalendar();
+        }
+
+        function formatTime(timeString) {
+            if (!timeString) return '';
+            const time = new Date(`2000-01-01T${timeString}`);
+            return time.toLocaleTimeString('ru-RU', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+
+        function openDayEventsModal(day) {
+            selectedDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
+            const modalTitle = document.getElementById('dayEventsTitle');
+            const dateStr = selectedDate.toLocaleDateString('ru-RU', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            modalTitle.textContent = `События на ${dateStr}`;
+            
+            const eventsList = document.getElementById('dayEventsList');
+            const dateKey = formatDate(selectedDate.getFullYear(), selectedDate.getMonth() + 1, selectedDate.getDate());
+            
+            if (eventsData[dateKey] && eventsData[dateKey].length > 0) {
+                eventsList.innerHTML = eventsData[dateKey].map(event => `
+                    <div class="event-item" style="border-left: 4px solid ${event.color}">
+                        <div class="event-header">
+                            <h4 title="${event.title}">${event.title}</h4>
+                            <form method="post" action="#" style="display: inline;">
+                                <button type="submit" class="btn-icon small" onclick="return confirm('Удалить событие?')" title="Удалить событие">
+                                    <i class="fi fi-rs-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                        ${event.time ? `
+                        <div class="event-time">
+                            <i class="fi fi-rr-clock" style="margin-right: 5px;"></i>
+                            ${formatTime(event.time)}
+                        </div>
+                        ` : ''}
+                        ${event.description ? `
+                        <div class="event-description">
+                            <p>${event.description}</p>
+                        </div>
+                        ` : '<div class="event-description"><p style="color: #999; font-style: italic;">Описание отсутствует</p></div>'}
+                        <div class="event-meta">
+                            <small>Дата: ${new Date(event.date).toLocaleDateString('ru-RU')}</small>
+                            <small>ID: ${event.id}</small>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                eventsList.innerHTML = `
+                    <div class="no-events">
+                        <i class="fi fi-rr-calendar" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
+                        <p>На этот день событий нет</p>
+                        <p style="color: #666; font-size: 0.9rem;">Добавьте событие, нажав кнопку ниже</p>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('dayEventsModal').style.display = 'block';
+        }
+
+        function closeDayEventsModal() {
+            document.getElementById('dayEventsModal').style.display = 'none';
+            selectedDate = null;
+        }
+
+        function openEventModalForDate() {
+            closeDayEventsModal();
+            if (selectedDate) {
+                const eventDate = document.getElementById('eventDate');
+                const dateStr = selectedDate.toISOString().split('T')[0];
+                eventDate.value = dateStr;
+            }
+            openEventModal();
+        }
+
+        function openEventModal() {
+            document.getElementById('eventModal').style.display = 'block';
+        }
+
+        function closeEventModal() {
+            document.getElementById('eventModal').style.display = 'none';
+        }
+
+        function openTaskModal() {
+            document.getElementById('taskModal').style.display = 'block';
+        }
+
+        function closeTaskModal() {
+            document.getElementById('taskModal').style.display = 'none';
+        }
+
+        function togglePriorityDropdown(taskId) {
+            const menu = document.getElementById('priorityMenu' + taskId);
+            const allMenus = document.querySelectorAll('.priority-menu');
+            
+            allMenus.forEach(m => {
+                if (m !== menu) {
+                    m.style.display = 'none';
+                }
+            });
+            
+            if (menu.style.display === 'block') {
+                menu.style.display = 'none';
+            } else {
+                menu.style.display = 'block';
+            }
+        }
+
+        // Функции для статистики
+        function loadStreakInfo() {
+            // Имитация загрузки данных
+            const data = {
+                current_streak: 5,
+                longest_streak: 12,
+                total_activities: 47
+            };
+            updateStreakUI(data);
+        }
+
+        function updateStreakUI(data) {
+            const currentStreak = document.getElementById('currentStreak');
+            const longestStreak = document.getElementById('longestStreak');
+            const totalActivities = document.getElementById('totalActivities');
+            const surikatCard = document.getElementById('surikatCard');
+            
+            if (currentStreak) currentStreak.textContent = data.current_streak;
+            if (longestStreak) longestStreak.textContent = data.longest_streak;
+            if (totalActivities) totalActivities.textContent = data.total_activities;
+            
+            surikatCard.className = 'surikat-card';
+            if (data.current_streak >= 30) {
+                surikatCard.classList.add('level-5');
+            } else if (data.current_streak >= 14) {
+                surikatCard.classList.add('level-4');
+            } else if (data.current_streak >= 7) {
+                surikatCard.classList.add('level-3');
+            } else if (data.current_streak >= 1) {
+                surikatCard.classList.add('level-2');
+            } else {
+                surikatCard.classList.add('level-1');
+            }
+            
+            surikatCard.classList.add('streak-update');
+            setTimeout(() => {
+                surikatCard.classList.remove('streak-update');
+            }, 500);
+        }
+
+        // Функции для целей
+        function openGoalModal() {
+            document.getElementById('goalModal').style.display = 'block';
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('goalDate').min = today;
+            updateGoalTitleCounter(document.querySelector('#goalModal input[name="title"]'));
+        }
+
+        function closeGoalModal() {
+            document.getElementById('goalModal').style.display = 'none';
+        }
+
+        function openEditGoalModal(goalId) {
+            currentEditGoalId = goalId;
+            
+            // Заполняем форму примерными данными
+            document.getElementById('editGoalTitle').value = 'Изучить Django';
+            document.getElementById('editGoalDescription').value = 'Изучить основы Django за 2 недели';
+            
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 14);
+            document.getElementById('editGoalDate').value = tomorrow.toISOString().split('T')[0];
+            
+            document.getElementById('editGoalPriority').value = 'medium';
+            document.getElementById('editGoalStatus').value = 'in_progress';
+            document.getElementById('editGoalProgress').value = 30;
+            
+            document.getElementById('editGoalForm').action = `#`;
+            
+            updateGoalTitleCounter(document.getElementById('editGoalTitle'));
+            
+            document.getElementById('editGoalModal').style.display = 'block';
+        }
+
+        function closeEditGoalModal() {
+            document.getElementById('editGoalModal').style.display = 'none';
+            currentEditGoalId = null;
+        }
+
+        function updateGoalProgress(goalId, progress) {
+            updateGoalUI(goalId, progress);
+        }
+
+        function updateGoalUI(goalId, progress) {
+            // Обновление UI цели
+            updateGoalsStatsWithAnimation();
+        }
+
+        function updateGoalTitleCounter(input) {
+            const counterId = input.id === 'editGoalTitle' ? 'editGoalTitleCounter' : 'goalTitleCounter';
+            const counter = document.getElementById(counterId);
+            const length = input.value.length;
+            counter.textContent = length;
+            
+            if (length > 15) {
+                counter.style.color = '#ff6b6b';
+            } else if (length > 12) {
+                counter.style.color = '#ffd43b';
+            } else {
+                counter.style.color = '#666';
+            }
+        }
+
+        function validateGoalForm(form) {
+            const titleInput = form.querySelector('input[name="title"]');
+            if (titleInput.value.length > 15) {
+                alert('Название цели не может превышать 15 символов!');
+                titleInput.focus();
+                return false;
+            }
+            return true;
+        }
+
+        function calculateGoalsStats() {
+            return { total: 0, active: 0, completed: 0 };
+        }
+
+        function updateGoalsStats() {
+            const stats = calculateGoalsStats();
+            
+            document.getElementById('totalGoalsCount').textContent = stats.total;
+            document.getElementById('activeGoalsCount').textContent = stats.active;
+            document.getElementById('completedGoalsCount').textContent = stats.completed;
+        }
+
+        function updateGoalsStatsWithAnimation() {
+            const stats = calculateGoalsStats();
+            
+            animateCounter(document.getElementById('totalGoalsCount'), stats.total);
+            animateCounter(document.getElementById('activeGoalsCount'), stats.active);
+            animateCounter(document.getElementById('completedGoalsCount'), stats.completed);
+        }
+
+        function animateCounter(element, newValue) {
+            const currentValue = parseInt(element.textContent);
+            const difference = newValue - currentValue;
+            
+            if (difference === 0) return;
+            
+            element.style.transform = 'scale(1.1)';
+            element.style.color = difference > 0 ? '#2e7d32' : '#ff6b6b';
+            
+            setTimeout(() => {
+                element.textContent = newValue;
+                element.style.transform = 'scale(1)';
+                setTimeout(() => {
+                    element.style.color = '';
+                }, 500);
+            }, 150);
+        }
+
+        // Функции для заметок
+        function openNoteModal() {
+            document.getElementById('noteModal').style.display = 'block';
+            updateTitleCounter(document.querySelector('#noteModal input[name="title"]'));
+        }
+
+        function closeNoteModal() {
+            document.getElementById('noteModal').style.display = 'none';
+        }
+
+        function openEditModal(id, title, content, category, isImportant) {
+            document.getElementById('editTitle').value = title;
+            document.getElementById('editContent').value = content;
+            document.getElementById('editCategory').value = category;
+            document.getElementById('editImportant').checked = isImportant;
+            document.getElementById('editForm').action = `#`;
+            
+            updateTitleCounter(document.getElementById('editTitle'));
+            
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        function updateTitleCounter(input) {
+            const counterId = input.id === 'editTitle' ? 'editTitleCounter' : 'titleCounter';
+            const counter = document.getElementById(counterId);
+            const length = input.value.length;
+            counter.textContent = length;
+            
+            if (length > 15) {
+                counter.style.color = '#ff6b6b';
+            } else if (length > 12) {
+                counter.style.color = '#ffd43b';
+            } else {
+                counter.style.color = '#666';
+            }
+        }
+
+        function validateNoteForm(form) {
+            const titleInput = form.querySelector('input[name="title"]');
+            if (titleInput.value.length > 15) {
+                alert('Заголовок не может превышать 15 символов!');
+                titleInput.focus();
+                return false;
+            }
+            return true;
+        }
+
+        // Функции для файлов
+        function openUploadModal() {
+            document.getElementById('uploadModal').style.display = 'block';
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').style.display = 'none';
+        }
+
+        // Общие функции для модальных окон
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+            
+            if (!event.target.closest('.priority-dropdown')) {
+                document.querySelectorAll('.priority-menu').forEach(menu => {
+                    menu.style.display = 'none';
+                });
+            }
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Показываем главную страницу
+            showSection('home');
+            
+            // Загружаем календарь
+            generateCalendar();
+            
+            // Загружаем статистику
+            loadStreakInfo();
+            
+            // Обновляем статистику каждые 30 секунд
+            setInterval(loadStreakInfo, 30000);
+            
+            // Добавляем обработчик для формы событий
+            document.getElementById('eventForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Событие создано!');
+                closeEventModal();
+                // Здесь можно добавить обновление календаря
+            });
+            
+            // Добавляем обработчик для формы задач
+            document.getElementById('taskModal').querySelector('form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Задача добавлена!');
+                closeTaskModal();
+            });
+            
+            // Добавляем обработчик для формы целей
+            document.getElementById('goalForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                if (validateGoalForm(this)) {
+                    alert('Цель создана!');
+                    closeGoalModal();
+                }
+            });
+            
+            // Добавляем обработчик для формы заметок
+            document.getElementById('noteModal').querySelector('form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                if (validateNoteForm(this)) {
+                    alert('Заметка создана!');
+                    closeNoteModal();
+                }
+            });
+            
+            // Добавляем обработчик для формы файлов
+            document.getElementById('uploadModal').querySelector('form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Файл загружен!');
+                closeUploadModal();
+            });
+        });
+    </script>
+</body>
+</html>
